@@ -1,0 +1,15 @@
+{
+  "product": "Lander Workflow",
+  "extensionId": "com.lander.workflow.main",
+  "bundleId": "com.lander.workflow",
+  "latestVersion": "1.6.0",
+  "minimumUpdaterVersion": "1.0.0",
+  "channel": "stable",
+  "packageUrl": "",
+  "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/latest",
+  "releaseNotes": [
+    "Initial online update manifest.",
+    "The update package will be published with the first verified updater-enabled release."
+  ],
+  "mandatory": false
+}

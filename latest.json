@@ -2,14 +2,16 @@
   "product": "Lander Workflow",
   "extensionId": "com.lander.workflow.main",
   "bundleId": "com.lander.workflow",
-  "latestVersion": "1.6.0",
+  "latestVersion": "1.7.0",
   "minimumUpdaterVersion": "1.0.0",
   "channel": "stable",
-  "packageUrl": "",
-  "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/latest",
+  "packageUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/download/v1.7.0/Lander_Workflow_v1.7.0_DropShadow_FIXED.zip",
+  "packageSha256": "b30e49e802cab90bf2e0509e88b2cdfbefd2242728d6af74e41a95513da5fa91",
+  "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/tag/v1.7.0",
   "releaseNotes": [
-    "Initial online update manifest.",
-    "The update package will be published with the first verified updater-enabled release."
+    "Added Drop Shadow to Quick Tools.",
+    "Uses native After Effects Drop Shadow on selected layers.",
+    "Updated extension version to 1.7.0."
   ],
   "mandatory": false
 }

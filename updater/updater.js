@@ -1,121 +1,37 @@
-/* Lander Workflow - online update checker
- * ES5-compatible for Adobe CEP panels.
- * This module checks metadata only; installation is handled by a separate
- * signed/verified helper after the update package and installer are published.
+/* Lander Workflow online update notice - CEP 12 / ES5 compatible.
+ * Checks the public GitHub manifest and shows a notice. It never overwrites
+ * the active extension. Installation is a later, separately verified step.
  */
-(function (window) {
+(function (window, document) {
   "use strict";
-
-  var MANIFEST_URL = "https://raw.githubusercontent.com/lander-workflow20/lander-workflow-updates/main/latest.json";
-  var RELEASE_URL = "https://github.com/lander-workflow20/lander-workflow-updates/releases/latest";
-  var CHECK_TIMEOUT = 12000;
-
-  function parseVersion(value) {
-    var parts = String(value || "0").replace(/^v/i, "").split(".");
-    var out = [];
-    for (var i = 0; i < 3; i++) {
-      var n = parseInt(parts[i] || "0", 10);
-      out.push(isNaN(n) ? 0 : n);
-    }
-    return out;
+  var CURRENT = "1.6.0";
+  var MANIFEST = "https://raw.githubusercontent.com/lander-workflow20/lander-workflow-updates/main/latest.json";
+  var RELEASES = "https://github.com/lander-workflow20/lander-workflow-updates/releases/latest";
+  function newer(a,b){
+    function v(x){return String(x||"0").replace(/^v/i,"").split(".").map(function(n){n=parseInt(n,10);return isNaN(n)?0:n;});}
+    var x=v(a),y=v(b); for(var i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false;} return false;
   }
-
-  function isNewer(remote, local) {
-    var a = parseVersion(remote);
-    var b = parseVersion(local);
-    for (var i = 0; i < 3; i++) {
-      if (a[i] > b[i]) return true;
-      if (a[i] < b[i]) return false;
-    }
-    return false;
+  function openRelease(url){
+    try { if(window.cep && window.cep.util && window.cep.util.openURLInDefaultBrowser) window.cep.util.openURLInDefaultBrowser(url||RELEASES);
+      else window.open(url||RELEASES,"_blank"); } catch(e) { window.open(RELEASES,"_blank"); }
   }
-
-  function emit(name, detail) {
-    var event;
-    try {
-      event = new CustomEvent(name, { detail: detail });
-      window.dispatchEvent(event);
-    } catch (e) {}
+  function show(data){
+    if(document.getElementById("lw-update-notice")) return;
+    var box=document.createElement("section"); box.id="lw-update-notice";
+    box.style.cssText="margin:8px 0;padding:11px;border:1px solid var(--acc,#2ecc71);border-radius:10px;background:var(--c,#0b2a1d);color:var(--t,#fff);font:12px/1.45 Arial,sans-serif";
+    var title=document.createElement("div"); title.style.cssText="font-weight:700;margin-bottom:4px"; title.textContent="NEW UPDATE AVAILABLE · v"+data.latestVersion; box.appendChild(title);
+    var note=document.createElement("div"); note.style.cssText="color:var(--d,#aaa);margin-bottom:9px"; note.textContent=(data.releaseNotes&&data.releaseNotes.length)?data.releaseNotes.join(" · "):"A newer version is available."; box.appendChild(note);
+    var actions=document.createElement("div"); actions.style.cssText="display:flex;gap:8px";
+    var go=document.createElement("button"); go.textContent="VIEW UPDATE"; go.style.cssText="flex:1;padding:8px;border:0;border-radius:6px;background:var(--acc,#2ecc71);color:var(--accon,#111);font-weight:700;cursor:pointer"; go.onclick=function(){openRelease(data.releaseUrl||RELEASES);};
+    var later=document.createElement("button"); later.textContent="LATER"; later.style.cssText="padding:8px 12px;border:1px solid var(--b,#456);border-radius:6px;background:transparent;color:inherit;cursor:pointer"; later.onclick=function(){if(box.parentNode)box.parentNode.removeChild(box);};
+    actions.appendChild(go);actions.appendChild(later);box.appendChild(actions);
+    var app=document.getElementById("app")||document.body; app.insertBefore(box,app.firstChild);
   }
-
-  function check(localVersion, callback) {
-    var xhr = new XMLHttpRequest();
-    var done = false;
-    var timer = window.setTimeout(function () {
-      if (done) return;
-      done = true;
-      try { xhr.abort(); } catch (e) {}
-      var timeoutResult = { ok: false, reason: "timeout" };
-      emit("lw:update-check-error", timeoutResult);
-      if (callback) callback(timeoutResult);
-    }, CHECK_TIMEOUT);
-
-    function finish(result) {
-      if (done) return;
-      done = true;
-      window.clearTimeout(timer);
-      if (callback) callback(result);
-    }
-
-    xhr.open("GET", MANIFEST_URL + "?t=" + new Date().getTime(), true);
-    xhr.setRequestHeader("Cache-Control", "no-cache");
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4 || done) return;
-      if (xhr.status < 200 || xhr.status >= 300) {
-        var errorResult = { ok: false, reason: "http", status: xhr.status };
-        emit("lw:update-check-error", errorResult);
-        return finish(errorResult);
-      }
-      var data;
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch (e) {
-        var parseResult = { ok: false, reason: "invalid-manifest" };
-        emit("lw:update-check-error", parseResult);
-        return finish(parseResult);
-      }
-
-      if (!data || data.product !== "Lander Workflow" ||
-          data.extensionId !== "com.lander.workflow.main" ||
-          !data.latestVersion) {
-        var invalidResult = { ok: false, reason: "manifest-mismatch" };
-        emit("lw:update-check-error", invalidResult);
-        return finish(invalidResult);
-      }
-
-      var result = {
-        ok: true,
-        currentVersion: String(localVersion || "1.6.0"),
-        latestVersion: String(data.latestVersion),
-        updateAvailable: isNewer(data.latestVersion, localVersion || "1.6.0"),
-        packageUrl: data.packageUrl || "",
-        releaseUrl: data.releaseUrl || RELEASE_URL,
-        releaseNotes: data.releaseNotes || [],
-        mandatory: data.mandatory === true,
-        manifest: data
-      };
-
-      if (result.updateAvailable) emit("lw:update-available", result);
-      else emit("lw:up-to-date", result);
-      finish(result);
-    };
-    xhr.onerror = function () {
-      var networkResult = { ok: false, reason: "network" };
-      emit("lw:update-check-error", networkResult);
-      finish(networkResult);
-    };
-    try { xhr.send(null); }
-    catch (e) {
-      var sendResult = { ok: false, reason: "send-failed" };
-      emit("lw:update-check-error", sendResult);
-      finish(sendResult);
-    }
+  function check(){
+    var xhr=new XMLHttpRequest(); xhr.open("GET",MANIFEST+"?t="+(new Date().getTime()),true); xhr.timeout=10000;
+    xhr.onreadystatechange=function(){if(xhr.readyState!==4||xhr.status<200||xhr.status>=300)return;try{var d=JSON.parse(xhr.responseText);if(!d||d.product!=="Lander Workflow"||d.extensionId!=="com.lander.workflow.main")return;if(newer(d.latestVersion,CURRENT))show(d);}catch(e){}};
+    xhr.send(null);
   }
-
-  window.LWUpdater = {
-    check: check,
-    isNewer: isNewer,
-    manifestUrl: MANIFEST_URL,
-    releaseUrl: RELEASE_URL
-  };
-}(window));
+  window.LWUpdater={check:check,currentVersion:CURRENT,releaseUrl:RELEASES};
+  if(document.readyState==="complete"||document.readyState==="interactive")window.setTimeout(check,1800);else document.addEventListener("DOMContentLoaded",function(){window.setTimeout(check,1800);});
+}(window,document));

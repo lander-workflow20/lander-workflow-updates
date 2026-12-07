@@ -2,16 +2,16 @@
   "product": "Lander Workflow",
   "extensionId": "com.lander.workflow.main",
   "bundleId": "com.lander.workflow",
-  "latestVersion": "1.8.0",
+  "latestVersion": "1.8.1",
   "minimumUpdaterVersion": "1.0.0",
   "channel": "stable",
-  "packageUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/download/v1.8.0/Lander_Workflow_v1.8.0_AutoUpdater.zip",
-  "packageSha256": "69c84d287c94920d331e70f425176ba4fa700a0034a20fbdc8ed6cfb69c70b0c",
-  "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/tag/v1.8.0",
+  "packageUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/download/v1.8.1/Lander_Workflow_v1.8.1_HeaderUpdateIndicator.zip",
+  "packageSha256": "8e1a3544f60a65136013f35db9aaa843da7ec2f3dda12795787421827e3713f2",
+  "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/tag/v1.8.1",
   "releaseNotes": [
-    "Added automatic update download.",
-    "Verifies update packages using SHA-256.",
-    "Stages installation after After Effects closes and backs up the previous extension."
+    "Always-visible panel version beside the Lander Workflow brand.",
+    "Small green clickable indicator appears only when a newer stable update is detected.",
+    "Clicking the indicator opens update details and download/install actions."
   ],
   "mandatory": false
 }

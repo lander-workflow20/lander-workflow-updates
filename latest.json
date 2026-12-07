@@ -1,9 +1,9 @@
 {
   "product": "Lander Workflow",
   "extensionId": "com.lander.workflow.main",
-  "latestVersion": "1.8.5",
-  "packageUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/download/v1.8.5/Lander_Workflow_v1_8_5.zip",
-  "packageSha256": "e8f29749017325821e8dc7fdf9836f7e2bf0392fa798742ac1171a7c8c17a4a1",
-  "releaseNotes": ["Language: Somali and Arabic"],
+  "latestVersion": "1.8.7",
+  "packageUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/download/v1.8.7/Lander_Workflow_v1_8_7.zip",
+  "packageSha256": "cb12273294a774f7c008ca9868ad700fa7e754b61aa09b863938ca3c566d082a",
+  "releaseNotes": ["Auto-update test"],
   "releaseUrl": "https://github.com/lander-workflow20/lander-workflow-updates/releases/latest"
 }
